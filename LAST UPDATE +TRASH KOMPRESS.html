@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kenangan Kita 🎞️</title>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Courier+Prime:ital@0;1&display=swap" rel="stylesheet">
+<!-- Firebase (Firestore only untuk data) -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getFirestore, collection, addDoc, getDocs, orderBy, query } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  // ======================================================
+  // GANTI DENGAN CONFIG FIREBASE KAMU
+  // ======================================================
+  const firebaseConfig = {
+    apiKey: "AIzaSyDpn_iCzdpq4828RrfR8C70jmv3kF2lUv4",
+    authDomain: "foto-kenangan-a903f.firebaseapp.com",
+    projectId: "foto-kenangan-a903f",
+    storageBucket: "foto-kenangan-a903f.firebasestorage.app",
+    messagingSenderId: "483509661748",
+    appId: "1:483509661748:web:62ec75db49aa5c63679a61"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  window._fb = { db, collection, addDoc, getDocs, orderBy, query };
+  window._firebaseReady = true;
+  document.dispatchEvent(new Event('firebaseReady'));
+</script>
+<style>
+  :root {
+    --cream: #f5ede0;
+    --warm-brown: #5c3d2e;
+    --tan: #c9a87c;
+    --dark: #1a1208;
+    --film-red: #b5340a;
+    --sepia: #8b6340;
+    --light-sepia: #e8d5b7;
+    --shadow: rgba(28, 16, 4, 0.35);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background-color: var(--dark);
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,0.015) 2px, rgba(255,255,255,0.015) 4px),
+      radial-gradient(ellipse at 20% 50%, rgba(92,61,46,0.3) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(181,52,10,0.1) 0%, transparent 50%);
+    font-family: 'Special Elite', cursive;
+    min-height: 100vh;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+
+  /* Film strip top & bottom */
+  .film-strip {
+    position: fixed;
+    left: 0; right: 0;
+    height: 48px;
+    background: #0d0d0d;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+  }
+  .film-strip.top { top: 0; }
+  .film-strip.bottom { bottom: 0; }
+  .film-holes {
+    display: flex;
+    gap: 0;
+    width: 100%;
+    padding: 0 12px;
+  }
+  .film-hole {
+    width: 28px;
+    height: 22px;
+    border: 2px solid #333;
+    border-radius: 3px;
+    margin-right: 14px;
+    flex-shrink: 0;
+    background: #1a1a1a;
+  }
+
+  /* Film counter strip on left */
+  .film-counter {
+    position: fixed;
+    left: 0;
+    top: 48px;
+    bottom: 48px;
+    width: 42px;
+    background: #111;
+    border-right: 2px solid #222;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 20px;
+    gap: 60px;
+  }
+  .counter-num {
+    font-family: 'Courier Prime', monospace;
+    color: #e8b84b;
+    font-size: 11px;
+    writing-mode: vertical-rl;
+    letter-spacing: 3px;
+    opacity: 0.7;
+  }
+
+  /* Main content */
+  .main {
+    margin-left: 42px;
+    padding: 68px 40px 68px 40px;
+    max-width: 1100px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    padding: 50px 0 60px;
+    position: relative;
+  }
+  .header::before {
+    content: '35mm';
+    position: absolute;
+    top: 50px;
+    left: 0;
+    font-family: 'Courier Prime', monospace;
+    color: #e8b84b;
+    font-size: 11px;
+    letter-spacing: 4px;
+    opacity: 0.5;
+  }
+  .header::after {
+    content: 'KODAK GOLD 200';
+    position: absolute;
+    top: 50px;
+    right: 0;
+    font-family: 'Courier Prime', monospace;
+    color: #e8b84b;
+    font-size: 11px;
+    letter-spacing: 4px;
+    opacity: 0.5;
+  }
+
+  .film-tag {
+    display: inline-block;
+    background: var(--film-red);
+    color: white;
+    font-family: 'Courier Prime', monospace;
+    font-size: 10px;
+    letter-spacing: 6px;
+    padding: 4px 16px;
+    margin-bottom: 24px;
+    text-transform: uppercase;
+  }
+
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(42px, 7vw, 82px);
+    color: var(--cream);
+    line-height: 1;
+    letter-spacing: -1px;
+    text-shadow: 3px 3px 0 var(--warm-brown);
+    margin-bottom: 12px;
+  }
+  .header h1 em {
+    color: var(--tan);
+    font-style: italic;
+  }
+  .header p {
+    font-family: 'Courier Prime', monospace;
+    color: #9a7a5a;
+    font-size: 13px;
+    letter-spacing: 3px;
+  }
+
+  /* Divider */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 auto 50px;
+    max-width: 500px;
+  }
+  .divider-line { flex: 1; height: 1px; background: linear-gradient(to right, transparent, var(--sepia), transparent); }
+  .divider-icon { color: var(--tan); font-size: 18px; }
+
+  /* Photo grid - masonry style */
+  .memories-grid {
+    columns: 3;
+    column-gap: 28px;
+  }
+  @media (max-width: 768px) { .memories-grid { columns: 2; } }
+  @media (max-width: 480px) { .memories-grid { columns: 1; } }
+
+  /* Photo card */
+  .memory-card {
+    break-inside: avoid;
+    margin-bottom: 28px;
+    position: relative;
+    animation: fadeInUp 0.6s ease both;
+  }
+  .memory-card:nth-child(1) { animation-delay: 0.1s; }
+  .memory-card:nth-child(2) { animation-delay: 0.2s; }
+  .memory-card:nth-child(3) { animation-delay: 0.3s; }
+  .memory-card:nth-child(4) { animation-delay: 0.4s; }
+  .memory-card:nth-child(5) { animation-delay: 0.5s; }
+  .memory-card:nth-child(6) { animation-delay: 0.6s; }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px) rotate(var(--rot, 0deg)); }
+    to { opacity: 1; transform: translateY(0) rotate(var(--rot, 0deg)); }
+  }
+
+  .memory-card:nth-child(odd) { --rot: -0.8deg; }
+  .memory-card:nth-child(even) { --rot: 0.6deg; }
+  .memory-card:nth-child(3n) { --rot: 1.2deg; }
+
+  .memory-card { transform: rotate(var(--rot, 0deg)); }
+  .memory-card:hover {
+    transform: rotate(0deg) scale(1.02) translateY(-4px);
+    z-index: 10;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .memory-card { transition: transform 0.3s ease; }
+
+  .photo-wrap {
+    background: #f0e6d3;
+    padding: 10px 10px 36px;
+    box-shadow:
+      0 2px 4px var(--shadow),
+      0 8px 24px rgba(0,0,0,0.5),
+      inset 0 0 0 1px rgba(0,0,0,0.1);
+    position: relative;
+  }
+
+  /* Film frame number */
+  .photo-wrap::before {
+    content: attr(data-frame);
+    position: absolute;
+    top: -22px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-family: 'Courier Prime', monospace;
+    color: #e8b84b;
+    font-size: 10px;
+    letter-spacing: 2px;
+    opacity: 0.6;
+  }
+
+  .photo-inner {
+    width: 100%;
+    aspect-ratio: var(--aspect, 1);
+    overflow: hidden;
+    position: relative;
+    background: #2a1f14;
+  }
+
+  /* Fake photo using CSS gradients + emoji for demo */
+  .photo-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(40px, 8vw, 70px);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Grain overlay */
+  .photo-placeholder::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.15'/%3E%3C/svg%3E");
+    opacity: 0.4;
+    mix-blend-mode: overlay;
+    pointer-events: none;
+  }
+
+  /* Sepia + vignette overlay */
+  .photo-overlay {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at center, transparent 40%, rgba(20,10,0,0.6) 100%);
+    mix-blend-mode: multiply;
+    pointer-events: none;
+  }
+
+  .caption-area {
+    padding: 10px 4px 0;
+  }
+  .caption-date {
+    font-family: 'Courier Prime', monospace;
+    font-size: 9px;
+    color: #9a7a5a;
+    letter-spacing: 2px;
+    margin-bottom: 4px;
+  }
+  .caption-text {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 12px;
+    color: #3a2a1a;
+    line-height: 1.5;
+  }
+
+  /* Tape effect on some cards */
+  .tape {
+    position: absolute;
+    width: 60px;
+    height: 20px;
+    background: rgba(255, 240, 180, 0.5);
+    border: 1px solid rgba(200,180,100,0.3);
+    z-index: 5;
+    transform: rotate(-5deg);
+    top: -10px;
+    left: 50%;
+    margin-left: -30px;
+  }
+  .tape.right { transform: rotate(8deg); left: auto; right: 10px; top: -8px; }
+
+  /* bg colors for placeholder photos */
+  .bg-1 { background: linear-gradient(135deg, #c4966b 0%, #8b5e3c 100%); }
+  .bg-2 { background: linear-gradient(135deg, #7a9a8a 0%, #4a6b5a 100%); }
+  .bg-3 { background: linear-gradient(135deg, #9a8070 0%, #6b5040 100%); }
+  .bg-4 { background: linear-gradient(135deg, #b0907a 0%, #7a5040 100%); }
+  .bg-5 { background: linear-gradient(135deg, #8a9aaa 0%, #5a6a7a 100%); }
+  .bg-6 { background: linear-gradient(135deg, #aa8a70 0%, #7a5a3a 100%); }
+
+  /* Delete mode */
+  .admin-bar {
+    position: fixed;
+    bottom: 70px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1a0a0a;
+    border: 1px solid #b5340a;
+    padding: 10px 20px;
+    display: none;
+    align-items: center;
+    gap: 14px;
+    z-index: 300;
+    font-family: 'Courier Prime', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: #e07070;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.6);
+  }
+  .admin-bar.visible { display: flex; }
+  .admin-bar-exit {
+    background: none;
+    border: 1px solid #5a2020;
+    color: #e07070;
+    font-family: 'Courier Prime', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    padding: 4px 10px;
+    cursor: pointer;
+  }
+
+  .delete-btn {
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    width: 26px;
+    height: 26px;
+    background: #b5340a;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    font-size: 13px;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 20;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+    line-height: 1;
+  }
+  body.admin-mode .delete-btn { display: flex; }
+  body.admin-mode .memory-card { cursor: default; }
+
+  /* Admin login modal */
+  .admin-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10,6,2,0.95);
+    z-index: 998;
+    align-items: center;
+    justify-content: center;
+  }
+  .admin-modal.open { display: flex; }
+  .admin-box {
+    background: #1e140a;
+    border: 1px solid #b5340a;
+    padding: 36px 32px;
+    width: 90%;
+    max-width: 360px;
+    text-align: center;
+  }
+  .admin-box::before {
+    content: '🔐 MODE HAPUS FOTO';
+    display: block;
+    font-family: 'Courier Prime', monospace;
+    font-size: 10px;
+    color: #e8b84b;
+    letter-spacing: 4px;
+    margin-bottom: 20px;
+  }
+  .admin-box p {
+    font-family: 'Courier Prime', monospace;
+    font-size: 11px;
+    color: var(--sepia);
+    letter-spacing: 2px;
+    margin-bottom: 14px;
+  }
+  .admin-box input {
+    width: 100%;
+    background: #2a1a0a;
+    border: 1px solid #3a2510;
+    color: var(--cream);
+    font-family: 'Courier Prime', monospace;
+    font-size: 14px;
+    padding: 10px;
+    text-align: center;
+    letter-spacing: 4px;
+    outline: none;
+    margin-bottom: 14px;
+  }
+  .admin-box input:focus { border-color: var(--tan); }
+  .admin-box-btn {
+    width: 100%;
+    background: #b5340a;
+    color: white;
+    border: none;
+    font-family: 'Courier Prime', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    padding: 10px;
+    cursor: pointer;
+    margin-bottom: 8px;
+  }
+  .admin-box-cancel {
+    background: none;
+    border: 1px solid #3a2510;
+    color: var(--sepia);
+    width: 100%;
+    font-family: 'Courier Prime', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    padding: 8px;
+    cursor: pointer;
+  }
+  .admin-error {
+    color: #e07070;
+    font-family: 'Courier Prime', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    margin-top: 8px;
+    min-height: 16px;
+  }
+
+  /* Tip text */
+  .tip-text {
+    text-align: center;
+    font-family: 'Courier Prime', monospace;
+    color: #5a4030;
+    font-size: 11px;
+    letter-spacing: 2px;
+    margin: 50px 0 20px;
+    opacity: 0.7;
+  }
+
+  /* Upload note */
+  .upload-note {
+    background: rgba(255,255,255,0.03);
+    border: 1px dashed var(--sepia);
+    border-radius: 4px;
+    padding: 28px;
+    text-align: center;
+    margin: 30px 0;
+  }
+  .upload-note p {
+    font-family: 'Courier Prime', monospace;
+    color: var(--sepia);
+    font-size: 12px;
+    letter-spacing: 2px;
+    line-height: 2;
+  }
+  .upload-note span { color: var(--tan); }
+
+  /* Lightbox */
+  .lightbox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10,6,2,0.95);
+    z-index: 999;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 20px;
+    cursor: pointer;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox-content {
+    max-width: 600px;
+    width: 90%;
+  }
+  .lightbox-photo {
+    background: #f0e6d3;
+    padding: 14px 14px 50px;
+    box-shadow: 0 20px 80px rgba(0,0,0,0.8);
+    transform: rotate(-1deg);
+  }
+  .lightbox-photo-inner {
+    width: 100%;
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 80px;
+    position: relative;
+    overflow: hidden;
+  }
+  .lightbox-caption {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 18px;
+    color: var(--cream);
+    text-align: center;
+    max-width: 400px;
+  }
+  .lightbox-date {
+    font-family: 'Courier Prime', monospace;
+    font-size: 11px;
+    color: var(--sepia);
+    text-align: center;
+    letter-spacing: 3px;
+  }
+  .lightbox-close {
+    position: absolute;
+    top: 60px;
+    right: 30px;
+    color: var(--sepia);
+    font-size: 24px;
+    cursor: pointer;
+    font-family: 'Courier Prime', monospace;
+  }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    padding: 60px 0 20px;
+    border-top: 1px solid #2a1f14;
+    margin-top: 60px;
+  }
+  .footer p {
+    font-family: 'Courier Prime', monospace;
+    color: #4a3020;
+    font-size: 11px;
+    letter-spacing: 3px;
+  }
+  .footer em { color: var(--tan); font-style: normal; }
+
+  /* Tab Navigation */
+  .tab-nav {
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    margin: 0 auto 48px;
+    position: relative;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    font-family: 'Courier Prime', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #5a4030;
+    background: transparent;
+    border: 1px solid #3a2510;
+    padding: 10px 22px;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.25s ease;
+    margin: 0;
+    user-select: none;
+  }
+  .tab-btn:not(:last-child) { border-right: none; }
+  .tab-btn:hover { color: var(--tan); border-color: var(--sepia); }
+  .tab-btn.active {
+    color: var(--cream);
+    background: var(--warm-brown);
+    border-color: var(--tan);
+  }
+  .tab-btn.active::after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-top-color: var(--tan);
+  }
+  .tab-roll {
+    display: inline-block;
+    background: var(--film-red);
+    color: white;
+    font-size: 8px;
+    letter-spacing: 2px;
+    padding: 2px 6px;
+    margin-left: 6px;
+    vertical-align: middle;
+    border-radius: 2px;
+  }
+
+  /* Tab panels */
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ===== UPLOAD FORM ===== */
+  .upload-btn-float {
+    position: fixed;
+    bottom: 70px;
+    right: 24px;
+    z-index: 200;
+    background: var(--film-red);
+    color: white;
+    border: none;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    font-size: 24px;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    transition: transform 0.2s, background 0.2s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .upload-btn-float:hover { transform: scale(1.1); background: #d4400d; }
+
+  .upload-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10,6,2,0.92);
+    z-index: 998;
+    align-items: center;
+    justify-content: center;
+  }
+  .upload-modal.open { display: flex; }
+
+  .upload-box {
+    background: #1e140a;
+    border: 1px solid var(--sepia);
+    padding: 36px 32px 28px;
+    width: 90%;
+    max-width: 440px;
+    position: relative;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+  }
+  .upload-box::before {
+    content: '▣ TAMBAH KENANGAN ▣';
+    display: block;
+    font-family: 'Courier Prime', monospace;
+    font-size: 10px;
+    color: #e8b84b;
+    letter-spacing: 4px;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+  .upload-close {
+    position: absolute;
+    top: 14px; right: 16px;
+    background: none; border: none;
+    color: var(--sepia); font-size: 18px;
+    cursor: pointer; font-family: 'Courier Prime', monospace;
+  }
+
+  .upload-preview {
+    width: 100%;
+    aspect-ratio: 1;
+    background: #2a1f14;
+    border: 2px dashed var(--sepia);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    cursor: pointer;
+    margin-bottom: 16px;
+    overflow: hidden;
+    position: relative;
+    transition: border-color 0.2s;
+  }
+  .upload-preview:hover { border-color: var(--tan); }
+  .upload-preview img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    position: absolute; inset: 0;
+  }
+  .upload-preview-label {
+    font-family: 'Courier Prime', monospace;
+    color: var(--sepia);
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-align: center;
+    line-height: 2;
+    pointer-events: none;
+  }
+  .upload-preview-label span { font-size: 28px; display: block; margin-bottom: 6px; }
+
+  .upload-field {
+    margin-bottom: 12px;
+  }
+  .upload-field label {
+    display: block;
+    font-family: 'Courier Prime', monospace;
+    font-size: 9px;
+    color: #9a7a5a;
+    letter-spacing: 3px;
+    margin-bottom: 5px;
+  }
+  .upload-field input, .upload-field select, .upload-field textarea {
+    width: 100%;
+    background: #2a1a0a;
+    border: 1px solid #3a2510;
+    color: var(--cream);
+    font-family: 'Courier Prime', monospace;
+    font-size: 12px;
+    padding: 8px 10px;
+    outline: none;
+    transition: border-color 0.2s;
+    resize: none;
+  }
+  .upload-field input:focus, .upload-field select:focus, .upload-field textarea:focus {
+    border-color: var(--tan);
+  }
+  .upload-field select option { background: #1e140a; }
+
+  .upload-submit {
+    width: 100%;
+    background: var(--warm-brown);
+    color: var(--cream);
+    border: 1px solid var(--tan);
+    font-family: 'Courier Prime', monospace;
+    font-size: 11px;
+    letter-spacing: 4px;
+    padding: 12px;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: background 0.2s;
+  }
+  .upload-submit:hover { background: #7a5040; }
+
+  /* Color swatches */
+  .color-swatch {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: transform 0.15s, border-color 0.15s;
+    flex-shrink: 0;
+  }
+  .color-swatch:hover { transform: scale(1.15); }
+  .color-swatch.active { border-color: var(--tan); transform: scale(1.2); }
+
+  /* Shutter animation on click */
+  .shutter {
+    position: fixed;
+    inset: 0;
+    background: white;
+    z-index: 9999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.05s;
+  }
+  .shutter.flash { opacity: 1; }
+</style>
+</head>
+<body>
+
+<!-- Film strips -->
+<div class="film-strip top">
+  <div class="film-holes" id="topHoles"></div>
+</div>
+<div class="film-strip bottom">
+  <div class="film-holes" id="bottomHoles"></div>
+</div>
+
+<!-- Side counter -->
+<div class="film-counter">
+  <div class="counter-num">EXP</div>
+  <div class="counter-num">01</div>
+  <div class="counter-num">02</div>
+  <div class="counter-num">03</div>
+  <div class="counter-num">04</div>
+  <div class="counter-num">05</div>
+  <div class="counter-num">06</div>
+</div>
+
+<!-- Shutter flash -->
+<div class="shutter" id="shutter"></div>
+
+<!-- Upload float button -->
+<button class="upload-btn-float" onclick="openUploadModal()" title="Tambah Foto">📷</button>
+
+<!-- Admin bar (visible when in delete mode) -->
+<div class="admin-bar" id="adminBar">
+  🗑️ MODE HAPUS AKTIF — KLIK FOTO UNTUK HAPUS
+  <button class="admin-bar-exit" onclick="exitAdminMode()">✕ KELUAR</button>
+</div>
+
+<!-- Admin login modal -->
+<div class="admin-modal" id="adminModal">
+  <div class="admin-box">
+    <p>MASUKKAN PASSWORD UNTUK HAPUS FOTO</p>
+    <input type="password" id="adminPassword" placeholder="••••••••" onkeydown="if(event.key==='Enter')checkAdminPassword()">
+    <button class="admin-box-btn" onclick="checkAdminPassword()">MASUK</button>
+    <button class="admin-box-cancel" onclick="closeAdminModal()">BATAL</button>
+    <div class="admin-error" id="adminError"></div>
+  </div>
+</div>
+
+<!-- Upload Modal -->
+<div class="upload-modal" id="uploadModal">
+  <div class="upload-box">
+    <button class="upload-close" onclick="closeUploadModal()">X TUTUP</button>
+    <div class="upload-preview" id="uploadPreview" onclick="document.getElementById('fileInput').click()">
+      <div class="upload-preview-label">
+        <span>🎞️</span>
+        KLIK UNTUK PILIH FOTO
+      </div>
+    </div>
+    <input type="file" id="fileInput" accept="image/*" style="display:none" onchange="previewPhoto(event)">
+    <div class="upload-field">
+      <label>CAPTION / DESKRIPSI</label>
+      <textarea id="inputCaption" rows="2" placeholder="Tulis kenangan di sini..."></textarea>
+    </div>
+    <div class="upload-field">
+      <label>TANGGAL / BULAN TAHUN</label>
+      <input type="text" id="inputDate" placeholder="contoh: JUNI 2024">
+    </div>
+    <div class="upload-field">
+      <label>WARNA BINGKAI POLAROID</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+        <div class="color-swatch active" data-color="#f0e6d3" style="background:#f0e6d3;" title="Krem (default)"></div>
+        <div class="color-swatch" data-color="#ffffff" style="background:#ffffff;" title="Putih"></div>
+        <div class="color-swatch" data-color="#ffd6d6" style="background:#ffd6d6;" title="Pink"></div>
+        <div class="color-swatch" data-color="#d6eaff" style="background:#d6eaff;" title="Biru muda"></div>
+        <div class="color-swatch" data-color="#d6ffd9" style="background:#d6ffd9;" title="Hijau muda"></div>
+        <div class="color-swatch" data-color="#fff5d6" style="background:#fff5d6;" title="Kuning muda"></div>
+        <div class="color-swatch" data-color="#f0d6ff" style="background:#f0d6ff;" title="Ungu muda"></div>
+        <div class="color-swatch" data-color="#1a1208" style="background:#1a1208;" title="Hitam"></div>
+      </div>
+    </div>
+    <div class="upload-field">
+      <label>MASUKKAN KE TAB</label>
+      <select id="inputTab">
+        <option value="sekolah">Di Sekolah</option>
+        <option value="absurd">Absurd Moment</option>
+        <option value="ziis">Moment of Ziis</option>
+      </select>
+    </div>
+    <button class="upload-submit" onclick="addMemoryCard()">SIMPAN KENANGAN</button>
+  </div>
+</div>
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <span class="lightbox-close">✕ CLOSE</span>
+  <div class="lightbox-content" id="lightboxContent"></div>
+  <div class="lightbox-caption" id="lightboxCaption"></div>
+  <div class="lightbox-date" id="lightboxDate"></div>
+  <button id="lightboxDownload" onclick="event.stopPropagation(); downloadPhoto()" style="
+    background: var(--warm-brown);
+    color: var(--cream);
+    border: 1px solid var(--tan);
+    font-family: 'Courier Prime', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    padding: 10px 24px;
+    cursor: pointer;
+    margin-top: 4px;
+    display: none;
+  ">⬇ DOWNLOAD FOTO</button>
+</div>
+
+<!-- Main -->
+<div class="main">
+  <div class="header">
+    <div class="film-tag">Roll No. 001</div>
+    <h1>Kenangan<br><em>Kita</em></h1>
+    <p>📷 &nbsp; foto yang tak terlupakan &nbsp; 📷</p>
+  </div>
+
+  <div class="divider">
+    <div class="divider-line"></div>
+    <div class="divider-icon">✦</div>
+    <div class="divider-line"></div>
+  </div>
+
+  <!-- Tab Navigation -->
+  <div class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('sekolah', this)">🏫 Di Sekolah <span class="tab-roll">R01</span></button>
+    <button class="tab-btn" onclick="switchTab('absurd', this)">😂 Absurd Moment <span class="tab-roll">R02</span></button>
+    <button class="tab-btn" onclick="switchTab('ziis', this)">⭐ Moment of Ziis <span class="tab-roll">R03</span></button>
+  </div>
+
+  <!-- ===== TAB: DI SEKOLAH ===== -->
+  <div class="tab-panel active" id="tab-sekolah">
+    <div class="memories-grid"></div>
+  </div>
+
+  <!-- ===== TAB: ABSURD MOMENT ===== -->
+  <div class="tab-panel" id="tab-absurd">
+    <div class="memories-grid"></div>
+  </div>
+
+  <!-- ===== TAB: MOMENT OF ZIIS ===== -->
+  <div class="tab-panel" id="tab-ziis">
+    <div class="memories-grid"></div>
+  </div>
+
+  <!-- Tip -->
+  <div class="tip-text">— KLIK FOTO UNTUK MEMPERBESAR &nbsp;|&nbsp; 📷 TOMBOL MERAH = TAMBAH FOTO —</div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <p>Developed with 💛 &nbsp;|&nbsp; <em>@binastaa</em></p>
+    <p style="margin-top:8px;">Problem? Contact on Instagram <em>NOW!</em></p>
+    <p style="margin-top:12px;">
+      <button onclick="openAdminModal()" style="background:none;border:none;color:#2a1a0a;font-family:'Courier Prime',monospace;font-size:10px;letter-spacing:2px;cursor:pointer;opacity:0.3;">⚙ ADMIN</button>
+    </p>
+  </div>
+</div>
+
+<script>
+  // ── Film holes ──────────────────────────────────────────
+  function makeHoles(id) {
+    const el = document.getElementById(id);
+    for (let i = 0; i < 40; i++) {
+      const h = document.createElement('div');
+      h.className = 'film-hole';
+      el.appendChild(h);
+    }
+  }
+  makeHoles('topHoles');
+  makeHoles('bottomHoles');
+
+  // ── Shutter flash ────────────────────────────────────────
+  function flashShutter() {
+    const s = document.getElementById('shutter');
+    s.classList.add('flash');
+    setTimeout(() => s.classList.remove('flash'), 120);
+  }
+  document.body.addEventListener('click', (e) => {
+    if (e.target.closest('.memory-card')) flashShutter();
+  });
+
+  // ── Tab switching ────────────────────────────────────────
+  function switchTab(name, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    if (btn) btn.classList.add('active');
+    flashShutter();
+  }
+
+  // ── Render card dari data ────────────────────────────────
+  let frameCounters = { sekolah: 1, absurd: 1, ziis: 1 };
+  const rots = [-0.8, 0.6, 1.2, -1.1, 0.4, -0.5];
+
+  function renderCard(data, docId) {
+    const { tab, caption, date, imageUrl, frameNum, frameColor, aspectRatio } = data;
+    const rot = rots[frameNum % rots.length];
+    const framePad = String(frameNum).padStart(2, '0');
+    const grid = document.querySelector('#tab-' + tab + ' .memories-grid');
+    if (!grid) return;
+
+    const bgColor = frameColor || '#f0e6d3';
+    const aspect = aspectRatio || 1;
+    // caption text color: dark for light bg, light for dark bg
+    const isDark = bgColor === '#1a1208';
+    const captionColor = isDark ? '#c9a87c' : '#3a2a1a';
+    const dateColor = isDark ? '#7a5a3a' : '#9a7a5a';
+
+    const card = document.createElement('div');
+    card.className = 'memory-card';
+    card.style.cssText = '--rot:' + rot + 'deg; transform: rotate(' + rot + 'deg);';
+    card.setAttribute('data-caption', caption);
+    card.setAttribute('data-date', date);
+    card.onclick = function (e) {
+      if (document.body.classList.contains('admin-mode')) return;
+      openLightbox(this);
+    };
+    const delBtn = document.createElement('button');
+    delBtn.className = 'delete-btn';
+    delBtn.innerHTML = '✕';
+    delBtn.title = 'Hapus foto ini';
+    delBtn.onclick = function(e) { e.stopPropagation(); deleteCard(card, docId); };
+    card.innerHTML =
+      '<div class="photo-wrap" data-frame="FRAME ' + framePad + '" style="background:' + bgColor + '">' +
+        '<div class="photo-inner" style="--aspect:' + aspect + '">' +
+          '<img src="' + imageUrl + '" style="width:100%;height:100%;object-fit:cover;display:block;" alt="kenangan">' +
+          '<div class="photo-overlay"></div>' +
+        '</div>' +
+        '<div class="caption-area">' +
+          '<div class="caption-date" style="color:' + dateColor + '">' + date + '</div>' +
+          '<div class="caption-text" style="color:' + captionColor + '">' + caption + '</div>' +
+        '</div>' +
+      '</div>';
+    card.appendChild(delBtn);
+    grid.appendChild(card);
+    if (frameCounters[tab] <= frameNum) frameCounters[tab] = frameNum + 1;
+  }
+
+  // ── Load foto dari Firebase saat halaman buka ────────────
+  async function loadPhotos() {
+    if (!window._firebaseReady) return;
+    const { db, collection, getDocs, query, orderBy } = window._fb;
+    try {
+      const q = query(collection(db, 'memories'), orderBy('createdAt', 'asc'));
+      const snap = await getDocs(q);
+      snap.forEach(doc => renderCard(doc.data(), doc.id));
+    } catch (e) {
+      console.warn('Gagal load foto:', e.message);
+    }
+  }
+
+  document.addEventListener('firebaseReady', loadPhotos);
+
+  // ── Upload modal ─────────────────────────────────────────
+  let currentPhotoDataUrl = null;
+
+  function openUploadModal() {
+    if (!window._firebaseReady) {
+      alert('⚠️ Firebase belum dikonfigurasi!\nIsi dulu firebaseConfig di dalam kode HTML ya.');
+      return;
+    }
+    document.getElementById('uploadModal').classList.add('open');
+  }
+
+  function closeUploadModal() {
+    document.getElementById('uploadModal').classList.remove('open');
+    currentPhotoDataUrl = null;
+    document.getElementById('fileInput').value = '';
+    document.getElementById('inputCaption').value = '';
+    document.getElementById('inputDate').value = '';
+    document.getElementById('uploadPreview').innerHTML =
+      '<div class="upload-preview-label"><span>🎞️</span>KLIK UNTUK PILIH FOTO</div>';
+    document.getElementById('uploadPreview').style.aspectRatio = '1';
+    document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+    document.querySelector('.color-swatch[data-color="#f0e6d3"]')?.classList.add('active');
+    selectedFrameColor = '#f0e6d3';
+    currentAspectRatio = 1;
+    document.querySelector('.upload-box').style.borderColor = '';
+    setUploadStatus('');
+  }
+
+  // ── Color swatch picker ──────────────────────────────────
+  let selectedFrameColor = '#f0e6d3';
+  document.addEventListener('click', function(e) {
+    if (e.target.classList.contains('color-swatch')) {
+      document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+      e.target.classList.add('active');
+      selectedFrameColor = e.target.getAttribute('data-color');
+      // Update preview border
+      const box = document.querySelector('.upload-box');
+      if (box) box.style.borderColor = selectedFrameColor === '#1a1208' ? '#555' : selectedFrameColor;
+    }
+  });
+
+  let currentAspectRatio = 1;
+
+  function previewPhoto(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function (ev) {
+      currentPhotoDataUrl = ev.target.result;
+      // Detect aspect ratio
+      const img = new Image();
+      img.onload = function() {
+        currentAspectRatio = Math.round((img.width / img.height) * 100) / 100;
+        // Update preview aspect ratio
+        const prev = document.getElementById('uploadPreview');
+        prev.style.aspectRatio = currentAspectRatio;
+        prev.innerHTML = '<img src="' + currentPhotoDataUrl + '" alt="preview" style="width:100%;height:100%;object-fit:cover;">';
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function setUploadStatus(msg, color) {
+    let el = document.getElementById('uploadStatus');
+    if (!el) {
+      el = document.createElement('p');
+      el.id = 'uploadStatus';
+      el.style.cssText = 'font-family:Courier Prime,monospace;font-size:11px;letter-spacing:2px;text-align:center;margin-top:10px;min-height:18px;';
+      document.querySelector('.upload-submit').after(el);
+    }
+    el.textContent = msg;
+    el.style.color = color || '#c9a87c';
+  }
+
+  // ── Auto Compress ────────────────────────────────────────
+  function compressImage(dataUrl, maxWidth, maxHeight, quality) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = function() {
+        let w = img.width;
+        let h = img.height;
+        // Scale down if too large
+        if (w > maxWidth || h > maxHeight) {
+          const ratio = Math.min(maxWidth / w, maxHeight / h);
+          w = Math.round(w * ratio);
+          h = Math.round(h * ratio);
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.src = dataUrl;
+    });
+  }
+
+  // ── Cloudinary config ────────────────────────────────────
+  const CLOUDINARY_CLOUD = 'dfdzopenz';
+  const CLOUDINARY_PRESET = 'kenangan ZIIS';
+
+  async function uploadToCloudinary(dataUrl) {
+    const formData = new FormData();
+    // Convert dataUrl to blob
+    const res = await fetch(dataUrl);
+    const blob = await res.blob();
+    formData.append('file', blob);
+    formData.append('upload_preset', CLOUDINARY_PRESET);
+
+    const response = await fetch(
+      'https://api.cloudinary.com/v1_1/' + CLOUDINARY_CLOUD + '/image/upload',
+      { method: 'POST', body: formData }
+    );
+    if (!response.ok) throw new Error('Gagal upload ke Cloudinary');
+    const data = await response.json();
+    return data.secure_url;
+  }
+
+  async function addMemoryCard() {
+    const caption = document.getElementById('inputCaption').value.trim();
+    const date = document.getElementById('inputDate').value.trim().toUpperCase() || 'TANPA TANGGAL';
+    const tab = document.getElementById('inputTab').value;
+
+    if (!currentPhotoDataUrl) { alert('Pilih foto dulu ya! 📷'); return; }
+    if (!caption) { alert('Isi caption dulu ya!'); return; }
+
+    const { db, collection, addDoc } = window._fb;
+
+    setUploadStatus('📤 Mengupload foto...');
+    document.querySelector('.upload-submit').disabled = true;
+
+    try {
+      // 1. Compress foto dulu
+      setUploadStatus('🗜️ Compressing foto...');
+      const compressed = await compressImage(currentPhotoDataUrl, 1200, 1200, 0.8);
+
+      // 2. Upload foto ke Cloudinary
+      setUploadStatus('☁️ Upload ke Cloudinary...');
+      const imageUrl = await uploadToCloudinary(compressed);
+
+      // 2. Simpan data ke Firestore
+      setUploadStatus('💾 Menyimpan ke database...');
+      const frameNum = frameCounters[tab];
+      const docData = { tab, caption, date, imageUrl, frameNum, frameColor: selectedFrameColor, aspectRatio: currentAspectRatio, createdAt: Date.now() };
+      await addDoc(collection(db, 'memories'), docData);
+
+      // 3. Render kartu
+      renderCard(docData, null);
+
+      // 4. Pindah ke tab yang benar
+      const tabNames = ['sekolah', 'absurd', 'ziis'];
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      switchTab(tab, tabBtns[tabNames.indexOf(tab)]);
+
+      flashShutter();
+      setUploadStatus('✅ Tersimpan permanen!', '#7fc97f');
+      setTimeout(() => {
+        closeUploadModal();
+        document.querySelector('#tab-' + tab + ' .memory-card:last-child')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 800);
+
+    } catch (err) {
+      console.error(err);
+      setUploadStatus('❌ Gagal: ' + err.message, '#e07070');
+    } finally {
+      document.querySelector('.upload-submit').disabled = false;
+    }
+  }
+
+  // ── Admin / Delete mode ──────────────────────────────────
+  const ADMIN_PASSWORD = 'JANGANANEHANEHWOI';
+
+  function openAdminModal() {
+    document.getElementById('adminModal').classList.add('open');
+    document.getElementById('adminPassword').value = '';
+    document.getElementById('adminError').textContent = '';
+    setTimeout(() => document.getElementById('adminPassword').focus(), 100);
+  }
+  function closeAdminModal() {
+    document.getElementById('adminModal').classList.remove('open');
+  }
+  function checkAdminPassword() {
+    const val = document.getElementById('adminPassword').value;
+    if (val === ADMIN_PASSWORD) {
+      closeAdminModal();
+      enterAdminMode();
+    } else {
+      document.getElementById('adminError').textContent = '❌ PASSWORD SALAH!';
+      document.getElementById('adminPassword').value = '';
+    }
+  }
+  function enterAdminMode() {
+    document.body.classList.add('admin-mode');
+    document.getElementById('adminBar').classList.add('visible');
+  }
+  function exitAdminMode() {
+    document.body.classList.remove('admin-mode');
+    document.getElementById('adminBar').classList.remove('visible');
+  }
+
+  async function deleteCard(card, docId) {
+    if (!confirm('Hapus foto ini permanen?')) return;
+    if (docId && window._firebaseReady) {
+      try {
+        const { db } = window._fb;
+        const { doc, deleteDoc } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
+        await deleteDoc(doc(db, 'memories', docId));
+      } catch(e) { console.warn('Gagal hapus dari Firestore:', e); }
+    }
+    card.style.transition = 'opacity 0.3s, transform 0.3s';
+    card.style.opacity = '0';
+    card.style.transform = 'scale(0.8)';
+    setTimeout(() => card.remove(), 300);
+    flashShutter();
+  }
+
+  // ── Lightbox ─────────────────────────────────────────────
+  let currentLightboxUrl = null;
+
+  function openLightbox(card) {
+    const caption = card.getAttribute('data-caption');
+    const date = card.getAttribute('data-date');
+    const realImg = card.querySelector('.photo-inner img');
+    const placeholder = card.querySelector('.photo-placeholder');
+    let photoHTML = '';
+
+    if (realImg) {
+      currentLightboxUrl = realImg.src;
+      photoHTML = '<img src="' + realImg.src + '" style="width:100%;height:100%;object-fit:cover;display:block;" alt="kenangan">';
+      document.getElementById('lightboxDownload').style.display = 'inline-block';
+    } else if (placeholder) {
+      currentLightboxUrl = null;
+      const emoji = placeholder.textContent.trim();
+      const bgClass = Array.from(placeholder.classList).find(c => c.startsWith('bg-')) || '';
+      photoHTML = '<div class="photo-placeholder ' + bgClass + '" style="width:100%;height:100%;">' + emoji + '</div>';
+      document.getElementById('lightboxDownload').style.display = 'none';
+    }
+
+    document.getElementById('lightboxContent').innerHTML =
+      '<div class="lightbox-photo"><div class="lightbox-photo-inner">' + photoHTML + '</div></div>';
+    document.getElementById('lightboxCaption').textContent = '"' + caption + '"';
+    document.getElementById('lightboxDate').textContent = 'FRAME | ' + date;
+    document.getElementById('lightbox').classList.add('open');
+  }
+
+  async function downloadPhoto() {
+    if (!currentLightboxUrl) return;
+    try {
+      const res = await fetch(currentLightboxUrl);
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'kenangan-' + Date.now() + '.jpg';
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch(e) {
+      // Fallback: open in new tab
+      window.open(currentLightboxUrl, '_blank');
+    }
+  }
+
+  function closeLightbox() {
+    document.getElementById('lightbox').classList.remove('open');
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeLightbox();
+  });
+</script>
+</body>
+</html>
